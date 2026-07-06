@@ -33,6 +33,9 @@ function getPublishEnv() {
     ...process.env,
     npm_config_registry: NPM_REGISTRY,
     npm_config_userconfig: npmrcPath,
+    // 国内访问 npmjs 上传大包时易超时，适当放宽
+    npm_config_fetch_timeout: '300000',
+    npm_config_fetch_retries: '5',
   };
 }
 
@@ -151,13 +154,40 @@ function publishPackage(pkgDir, options = {}) {
     args.push('--dry-run');
   }
 
-  execSync(args.join(' '), {
-    cwd: path.join(rootDir, pkgDir),
-    stdio: 'inherit',
-    env: getPublishEnv(),
-  });
+  const publishCmd = args.join(' ');
+  const publishEnv = getPublishEnv();
+  const maxAttempts = dryRun ? 1 : 3;
+  let lastError;
 
-  return pkgJson;
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    try {
+      if (attempt > 1) {
+        console.log(`\n🔁 网络超时，第 ${attempt}/${maxAttempts} 次重试发布 ...\n`);
+      }
+
+      execSync(publishCmd, {
+        cwd: path.join(rootDir, pkgDir),
+        stdio: 'inherit',
+        env: publishEnv,
+      });
+
+      return pkgJson;
+    } catch (error) {
+      lastError = error;
+      const message = String(error.message || error);
+      const isRetryable = /ETIMEDOUT|ECONNRESET|ECONNREFUSED|socket hang up/i.test(message);
+
+      if (!isRetryable || attempt === maxAttempts) {
+        throw error;
+      }
+
+      const waitSec = attempt * 5;
+      console.log(`\n⚠️  发布网络异常，${waitSec}s 后重试 ...`);
+      execSync(`sleep ${waitSec}`);
+    }
+  }
+
+  throw lastError;
 }
 
 module.exports = {
