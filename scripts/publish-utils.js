@@ -56,6 +56,23 @@ function isValidVersion(version) {
   return /^\d+\.\d+\.\d+(-[\w.]+)?$/.test(version);
 }
 
+/** 预发布版本自动使用 prerelease 标识作为 dist-tag，如 0.0.2-beta.1 → beta */
+function getDefaultDistTag(version) {
+  const match = version.match(/^\d+\.\d+\.\d+-([^.]+)/);
+  return match ? match[1] : undefined;
+}
+
+function resolvePublishOptions(version, options = {}) {
+  const resolved = { ...options };
+  if (!resolved.tag) {
+    const defaultTag = getDefaultDistTag(version);
+    if (defaultTag) {
+      resolved.tag = defaultTag;
+    }
+  }
+  return resolved;
+}
+
 function resolvePkgDir(name) {
   return PACKAGE_MAP[name];
 }
@@ -103,6 +120,15 @@ function buildPackages() {
   execSync('yarn build:comp', { cwd: rootDir, stdio: 'inherit' });
 }
 
+function buildPackage(pkgDir) {
+  const { pkgJson } = readPkgJson(pkgDir);
+  console.log(`\n🔨 Building ${pkgJson.name} ...\n`);
+  execSync(`yarn lerna run build --scope ${pkgJson.name} --stream`, {
+    cwd: rootDir,
+    stdio: 'inherit',
+  });
+}
+
 function publishPackage(pkgDir, options = {}) {
   const { dryRun = false, tag } = options;
   const { pkgJson } = readPkgJson(pkgDir);
@@ -142,10 +168,13 @@ module.exports = {
   readPkgJson,
   writePkgJson,
   isValidVersion,
+  getDefaultDistTag,
+  resolvePublishOptions,
   resolvePkgDir,
   listShortPackageNames,
   preparePackage,
   restorePackage,
   buildPackages,
+  buildPackage,
   publishPackage,
 };

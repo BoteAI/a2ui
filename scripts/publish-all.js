@@ -8,6 +8,7 @@ const {
   restorePackage,
   buildPackages,
   publishPackage,
+  resolvePublishOptions,
 } = require('./publish-utils');
 
 function printUsage() {
@@ -93,21 +94,24 @@ function main() {
     process.exit(1);
   }
 
+  const publishOptions = resolvePublishOptions(version, options);
   const snapshots = {};
   const published = [];
 
   console.log(`\n🚀 一键发布 @boteai/* 包 @ ${version}`);
   console.log(`🔖 gitHead: ${gitHead}`);
-  if (options.dryRun) {
+  if (publishOptions.dryRun) {
     console.log('🧪 dry-run 模式，不会实际上传到 npm');
   }
-  if (options.tag) {
-    console.log(`🏷️  dist-tag: ${options.tag}`);
+  if (publishOptions.tag) {
+    console.log(`🏷️  dist-tag: ${publishOptions.tag}`);
+  } else {
+    console.log('🏷️  dist-tag: latest');
   }
   console.log('');
 
   try {
-    if (!options.skipBuild) {
+    if (!publishOptions.skipBuild) {
       buildPackages();
     }
 
@@ -118,16 +122,16 @@ function main() {
 
     console.log('\n📤 开始发布 ...\n');
     PUBLISH_ORDER.forEach((pkgDir) => {
-      const pkgJson = publishPackage(pkgDir, options);
+      const pkgJson = publishPackage(pkgDir, publishOptions);
       published.push(`${pkgJson.name}@${version}`);
-      console.log(`\n✅ ${options.dryRun ? 'Dry-run OK' : 'Published'} ${pkgJson.name}@${version}\n`);
+      console.log(`\n✅ ${publishOptions.dryRun ? 'Dry-run OK' : 'Published'} ${pkgJson.name}@${version}\n`);
     });
 
     console.log('🎉 全部完成:');
     published.forEach((item) => console.log(`  - ${item}`));
     console.log('');
 
-    if (options.dryRun) {
+    if (publishOptions.dryRun) {
       console.log('↩️  dry-run 结束，已回滚 package.json 版本变更');
       Object.entries(snapshots).forEach(([pkgDir, snapshot]) => {
         restorePackage(pkgDir, snapshot);
