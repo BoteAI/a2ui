@@ -395,4 +395,4 @@ yarn pub a2ui-comp-preset 0.1.0
 
 ## License
 
-MIT
+Apache
