@@ -1021,6 +1021,16 @@ function normalizeCustomElementProps(instance: Record<string, any>) {
   // 提供统一归一化后的参数访问入口，规避 title 等保留属性名冲突
   instance.componentProps = normalizedProps;
 
+  // 对齐 BasicCatalogA2uiLitElement：自定义组件同样支持 weight → flex
+  const weight = normalizedProps.weight;
+  if (weight !== undefined && weight !== null && weight !== '') {
+    try {
+      instance.style.flex = String(weight);
+    } catch {
+      // ignore
+    }
+  }
+
   Object.entries(normalizedProps).forEach(([key, value]) => {
     if (typeof value === 'function') return;
     if (!shouldAssignDirectlyToElement(instance, key, value)) return;

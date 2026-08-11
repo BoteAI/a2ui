@@ -319,8 +319,17 @@ export function createReactComponent<A extends ComponentApi>(
       });
     }
 
+    /** 对齐 BasicCatalogA2uiLitElement：weight → CSS flex（供 Row/Column 分配空间） */
+    private syncWeightFlex() {
+      const weight = (this.componentProps as { weight?: unknown } | undefined)?.weight;
+      if (weight !== undefined && weight !== null && weight !== '') {
+        this.style.flex = String(weight);
+      }
+    }
+
     private paint() {
       if (!this.mountRoot) return;
+      this.syncWeightFlex();
       const props = (this.componentProps ?? {}) as SchemaProps<A>;
       const tree = render({
         props,

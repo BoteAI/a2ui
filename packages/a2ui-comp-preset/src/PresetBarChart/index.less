@@ -2,6 +2,18 @@
 
 @prefix: preset-bar-chart;
 
+/**
+ * host 作为 Row/PresetRow 的 flex 子项时无固有宽度，会塌成 0；
+ * 默认参与横向分配（Column 为内容高度时 flex-grow 无多余空间，不影响纵向）。
+ * 样式注入在父级 ShadowRoot，故用自定义元素标签选择器命中 host。
+ */
+a2ui-preset-bar-chart {
+  flex: 1 1 0%;
+  min-width: 0;
+  display: block;
+  box-sizing: border-box;
+}
+
 .@{prefix} {
   width: 100%;
   min-height: 200px;
