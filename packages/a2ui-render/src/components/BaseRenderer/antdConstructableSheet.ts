@@ -1,4 +1,5 @@
 import { A2UI_ANTD_SHADOW_CSS } from './generated/antdShadowCss.generated';
+import { getAppliedThemePresetSheet } from './themePresetShadowSheet';
 
 /** 旧版 style 标签注入的 id，迁移到 adoptedStyleSheets 时清理 */
 const LEGACY_ANTD_STYLE_ID = 'a2ui-antd-shadow-styles';
@@ -90,7 +91,19 @@ export function syncAntdSheetOnShadowRoot(root: ShadowRoot, enabled: boolean) {
     removeLegacyAntdStyleTag(root);
     const current = [...(root.adoptedStyleSheets ?? [])];
     const withoutAntd = current.filter((s) => s !== sheet);
-    root.adoptedStyleSheets = enabled ? [...withoutAntd, sheet] : withoutAntd;
+    if (!enabled) {
+      root.adoptedStyleSheets = withoutAntd;
+      return;
+    }
+    const themeSheet = getAppliedThemePresetSheet(root);
+    const themeIdx = themeSheet ? withoutAntd.indexOf(themeSheet) : -1;
+    if (themeIdx >= 0) {
+      const next = [...withoutAntd];
+      next.splice(themeIdx, 0, sheet);
+      root.adoptedStyleSheets = next;
+      return;
+    }
+    root.adoptedStyleSheets = [...withoutAntd, sheet];
     return;
   }
 

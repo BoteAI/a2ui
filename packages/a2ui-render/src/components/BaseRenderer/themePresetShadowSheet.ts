@@ -40,6 +40,11 @@ function removeLegacyThemeStyleTag(root: ShadowRoot) {
   root.getElementById(LEGACY_THEME_STYLE_ID)?.remove();
 }
 
+/** 供 antd 注入把自身插到主题表之前，避免 Select 等被 antd 默认高度/圆角盖掉 */
+export function getAppliedThemePresetSheet(root: ShadowRoot): CSSStyleSheet | undefined {
+  return appliedSheetByRoot.get(root);
+}
+
 function syncThemePresetSheetOnShadowRoot(root: ShadowRoot, sheet: CSSStyleSheet | null) {
   const prev = appliedSheetByRoot.get(root);
 

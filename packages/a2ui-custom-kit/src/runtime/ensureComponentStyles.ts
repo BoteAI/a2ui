@@ -13,5 +13,5 @@ export function ensureComponentStyles(host: Element, styleKey: string, css: stri
   const style = document.createElement('style');
   style.setAttribute(STYLE_ATTR, styleKey);
   style.textContent = css;
-  container.prepend(style);
+  container.appendChild(style);
 }

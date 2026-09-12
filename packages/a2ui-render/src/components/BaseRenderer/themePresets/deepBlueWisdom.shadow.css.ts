@@ -91,23 +91,53 @@ export const DEEP_BLUE_WISDOM_THEME_SHADOW_CSS = `
 :host(a2ui-datetimeinput) select {
   width: 100%;
   box-sizing: border-box;
-  border-color: rgba(50, 172, 255, 0.22);
+  -webkit-appearance: none;
+  appearance: none;
+  border: 1px solid rgba(50, 172, 255, 0.45);
   min-height: 44px;
   background-color: #ffffff;
   color: #2a2b33;
+}
+
+a2ui-preset-select .ant-select:not(.ant-select-customize-input) .ant-select-selector {
+  display: flex !important;
+  align-items: center !important;
+  box-sizing: border-box !important;
+  min-height: 44px !important;
+  height: 44px !important;
+  padding: 12px 14px !important;
+  border: 1px solid rgba(50, 172, 255, 0.45) !important;
+  border-radius: 12px !important;
+  background-color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+a2ui-preset-select .ant-select-single .ant-select-selector .ant-select-selection-item,
+a2ui-preset-select .ant-select-single .ant-select-selector .ant-select-selection-placeholder {
+  line-height: 1.4 !important;
+  height: auto !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+a2ui-preset-select .ant-select-arrow {
+  top: 50% !important;
+  margin-top: 0 !important;
+  transform: translateY(-50%);
 }
 
 :host(a2ui-basic-textfield) .a2ui-textfield:focus,
 :host(a2ui-datetimeinput) input:focus,
 :host(a2ui-datetimeinput) select:focus {
   outline: none;
-  border-color: var(--a2ui-color-primary, #32acff);
+  border: 1px solid var(--a2ui-color-primary, #32acff);
   box-shadow: 0 0 0 2px rgba(50, 172, 255, 0.22);
 }
 
 :host(a2ui-basic-row) > a2ui-basic-textfield,
 :host(a2ui-basic-row) > a2ui-datetimeinput,
-:host(a2ui-basic-row) > a2ui-choicepicker {
+:host(a2ui-basic-row) > a2ui-choicepicker,
+:host(a2ui-basic-row) > a2ui-preset-select {
   flex: 1 1 0;
   min-width: 0;
   width: 100%;

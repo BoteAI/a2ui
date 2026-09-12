@@ -2,28 +2,46 @@
 
 @prefix: preset-select;
 
+/**
+ * host 默认 display:inline，在 Row 里会缩成「请选择」内容宽。
+ * 样式注入在父级 ShadowRoot，用自定义元素标签命中 host，对齐 TextField。
+ */
+a2ui-preset-select {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  align-self: stretch;
+  box-sizing: border-box;
+}
+
 .@{prefix} {
   display: flex;
   width: 100%;
+  min-width: 0;
+  height: 100%;
   box-sizing: border-box;
-  gap: @space-sm;
+  gap: var(--a2ui-spacing-xs, 4px);
 
   &--horizontal {
     flex-direction: row;
-    align-items: center;
+    align-items: stretch;
   }
 
   &--vertical {
     flex-direction: column;
     align-items: stretch;
+    flex: 1 1 auto;
   }
 
   &__label {
     flex-shrink: 0;
-    font-size: @font-size-base;
-    font-weight: @font-weight;
-    color: @text-color;
-    line-height: @line-height-base;
+    font-size: var(--a2ui-label-font-size, 12px);
+    font-weight: 600;
+    color: var(--a2ui-text-caption-color, var(--a2ui-color-on-secondary, #9092a3));
+    line-height: 1.4;
     white-space: nowrap;
   }
 
@@ -31,14 +49,90 @@
     white-space: normal;
   }
 
-  &__select {
-    flex: 1;
+  &__select.ant-select {
+    flex: 1 1 auto;
     min-width: 0;
     width: 100%;
+    min-height: 44px;
+    height: auto;
+    display: flex;
+    align-items: stretch;
+    font-size: inherit;
+    color: var(--a2ui-color-on-input, #414352);
   }
 
   /** antd Select 下拉层挂载点，须在 Shadow 内以继承注入的 antd 样式 */
   &__popup-mount {
     position: relative;
+  }
+
+  .ant-select:not(.ant-select-customize-input) .ant-select-selector {
+    display: flex !important;
+    align-items: center !important;
+    box-sizing: border-box !important;
+    width: 100%;
+    min-height: 44px !important;
+    height: 100% !important;
+    padding: var(--a2ui-textfield-padding, 12px 14px) !important;
+    background-color: var(--a2ui-color-input, #ffffff) !important;
+    border: var(--a2ui-textfield-border, 1px solid var(--a2ui-color-border, #dcdde5)) !important;
+    border-radius: var(--a2ui-textfield-border-radius, var(--a2ui-border-radius, 8px)) !important;
+    box-shadow: none !important;
+    overflow: hidden;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .ant-select-single:not(.ant-select-customize-input) .ant-select-selector {
+    height: 100% !important;
+  }
+
+  .ant-select-single:not(.ant-select-customize-input) .ant-select-selector .ant-select-selection-search-input {
+    height: 100% !important;
+  }
+
+  .ant-select-single .ant-select-selector .ant-select-selection-search,
+  .ant-select-single .ant-select-selector .ant-select-selection-item,
+  .ant-select-single .ant-select-selector .ant-select-selection-placeholder {
+    inset: 0 14px !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    right: 24px !important;
+    left: 14px !important;
+    height: auto !important;
+    line-height: 1.4 !important;
+    display: flex !important;
+    align-items: center !important;
+    padding: 0 !important;
+    transform: none !important;
+    color: var(--a2ui-color-on-input, #414352);
+  }
+
+  .ant-select-single .ant-select-selector .ant-select-selection-placeholder {
+    color: var(--a2ui-color-on-secondary, #9092a3);
+  }
+
+  .ant-select:not(.ant-select-disabled):hover .ant-select-selector {
+    border-color: var(--a2ui-textfield-color-border-focus, var(--a2ui-color-primary, #1677ff)) !important;
+  }
+
+  .ant-select-focused:not(.ant-select-disabled).ant-select:not(.ant-select-customize-input) .ant-select-selector {
+    border: 1px solid var(--a2ui-textfield-color-border-focus, var(--a2ui-color-primary, #1677ff)) !important;
+    box-shadow: 0 0 0 2px var(--a2ui-color-border, rgba(22, 119, 255, 0.2)) !important;
+    outline: none;
+  }
+
+  .ant-select-arrow,
+  .ant-select-clear {
+    color: var(--a2ui-color-on-secondary, #9092a3);
+    margin-top: 0 !important;
+    top: 50% !important;
+    transform: translateY(-50%);
+  }
+
+  .ant-select-multiple .ant-select-selector {
+    height: auto !important;
+    min-height: 44px !important;
+    padding: 4px 14px !important;
   }
 }
