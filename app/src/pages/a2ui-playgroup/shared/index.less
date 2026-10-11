@@ -23,14 +23,18 @@
   box-shadow: 0 1px 4px rgba(42, 43, 51, 0.06);
 }
 
-.galleryHeaderLeft,
-.galleryHeaderRight {
+.galleryHeaderLeft {
   flex: 0 0 220px;
 }
 
 .galleryHeaderRight {
   display: flex;
   justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  flex: 0 1 280px;
+  min-width: 0;
+  flex-wrap: wrap;
 }
 
 .galleryLogo {
@@ -628,9 +632,15 @@
 .messageEditor {
   flex: 1;
   min-height: 480px;
-  font-size: 12px;
-  line-height: 1.5;
-  resize: none;
+  overflow: hidden;
+  border: 1px solid #e4e4eb;
+  border-radius: 4px;
+  background: #fff;
+
+  :global(.monaco-editor),
+  :global(.overflow-guard) {
+    border-radius: 4px;
+  }
 }
 
 .messageEditorBanner {

@@ -32,3 +32,5 @@ PUBLISH-GUIDE.md
 packages/a2ui-comp-preset/src/schemas/
 packages/a2ui-comp-preset/src/presetSchemas.generated.ts
 packages/a2ui-comp-preset/src/registry.ts
+
+docs

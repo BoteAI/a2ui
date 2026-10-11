@@ -212,6 +212,9 @@ const GalleryPlayground: React.FC<GalleryPlaygroundProps> = ({
           <div className={styles.gallerySloganSub}>A2UI 组件示例库，一页浏览全部 Demo</div>
         </div>
         <div className={styles.galleryHeaderRight}>
+          <a className={styles.galleryPeerLink} href="#/a2ui-practice">
+            JSON 练习页
+          </a>
           {peerHref && peerLabel ? (
             <a className={styles.galleryPeerLink} href={peerHref}>
               切换到 {peerLabel}

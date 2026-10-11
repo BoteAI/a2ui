@@ -13,16 +13,17 @@
     "@boteai/a2ui-comp-preset": "file:../packages/a2ui-comp-preset",
     "@boteai/a2ui-custom-kit": "file:../packages/a2ui-custom-kit",
     "@boteai/a2ui-render": "file:../packages/a2ui-render",
-    "classnames": "^2.3.1",
-    "recharts": "2",
-    "zod": "^3.25.76",
+    "@monaco-editor/react": "4.6.0",
     "antd": "4.24.14",
     "antd-dayjs-webpack-plugin": "^1.0.6",
+    "classnames": "^2.3.1",
     "react": "17.x",
     "react-dom": "17.x",
     "react-markdown": "8",
+    "recharts": "2",
     "remark-gfm": "3",
-    "umi": "^3.5.41"
+    "umi": "^3.5.41",
+    "zod": "^3.25.76"
   },
   "devDependencies": {
     "@lingxiteam/env": "^1.0.2",

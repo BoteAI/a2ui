@@ -12,8 +12,15 @@ export default defineConfig({
   nodeModulesTransform: {
     type: 'none',
   },
-  // zod 与 zod-to-json-schema 的 dist 含 `??`、`?.` 等语法，nodeModulesTransform 为 none 时需显式走 babel
-  extraBabelIncludes: ['zod', 'zod-to-json-schema', '@a2ui/web_core'],
+  // zod / monaco 等 dist 含 `??`、`?.` 等语法，nodeModulesTransform 为 none 时需显式走 babel
+  extraBabelIncludes: [
+    'zod',
+    'zod-to-json-schema',
+    '@a2ui/web_core',
+    '@monaco-editor/react',
+    '@monaco-editor/loader',
+    'state-local',
+  ],
   history: {
     type: 'hash',
   },
@@ -46,6 +53,12 @@ export default defineConfig({
     config.resolve.alias.set(
       '@a2ui/web_core/v0_9',
       path.resolve(__dirname, '../scripts/a2ui-web-core-v09-webpack4-shim.js')
+    );
+
+    // Webpack 4 优先命中 .mjs 会解析失败；强制走 CJS 并由 extraBabelIncludes 转译
+    config.resolve.alias.set(
+      '@monaco-editor/react',
+      path.resolve(__dirname, '../node_modules/@monaco-editor/react/dist/index.js')
     );
 
     config

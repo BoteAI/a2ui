@@ -29,6 +29,7 @@ Open in your browser:
 |------|-----|
 | **Playground v0.9** (default) | [http://localhost:8000/#/a2ui-playgroup/v9](http://localhost:8000/#/a2ui-playgroup/v9) |
 | Playground v0.8 | [http://localhost:8000/#/a2ui-playgroup/v8](http://localhost:8000/#/a2ui-playgroup/v8) |
+| **JSON practice page** | [http://localhost:8000/#/a2ui-practice](http://localhost:8000/#/a2ui-practice) |
 | **Preset component catalog** | [http://localhost:8000/#/a2ui-preset-catalog?component=PresetSelect](http://localhost:8000/#/a2ui-preset-catalog?component=PresetSelect) |
 | Custom component guide | [http://localhost:8000/#/a2ui-playgroup/v9/custom-components-guide](http://localhost:8000/#/a2ui-playgroup/v9/custom-components-guide) |
 

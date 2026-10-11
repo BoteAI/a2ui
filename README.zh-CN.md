@@ -29,6 +29,7 @@ yarn start       # 启动 Playground 开发服务
 |------|------|
 | **Playground v0.9**（默认） | [http://localhost:8000/#/a2ui-playgroup/v9](http://localhost:8000/#/a2ui-playgroup/v9) |
 | Playground v0.8 | [http://localhost:8000/#/a2ui-playgroup/v8](http://localhost:8000/#/a2ui-playgroup/v8) |
+| **JSON 练习页** | [http://localhost:8000/#/a2ui-practice](http://localhost:8000/#/a2ui-practice) |
 | **Preset 预设组件目录** | [http://localhost:8000/#/a2ui-preset-catalog?component=PresetSelect](http://localhost:8000/#/a2ui-preset-catalog?component=PresetSelect) |
 | 自定义组件开发指南 | [http://localhost:8000/#/a2ui-playgroup/v9/custom-components-guide](http://localhost:8000/#/a2ui-playgroup/v9/custom-components-guide) |
 
