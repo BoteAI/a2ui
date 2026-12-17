@@ -20,7 +20,7 @@ export default defineConfig({
     '@monaco-editor/react',
     '@monaco-editor/loader',
     'state-local',
-  ],
+  , '@boteai/openui-render'],
   history: {
     type: 'hash',
   },

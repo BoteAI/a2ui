@@ -36,6 +36,11 @@ const routers: IRouteProps[] = [
     path: '/a2ui-practice',
     component: './a2ui-practice',
   },
+  {
+    exact: true,
+    path: '/openui-preview',
+    component: './openui-preview',
+  },
 ];
 
 export default routers;

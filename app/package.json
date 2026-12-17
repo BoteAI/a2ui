@@ -13,6 +13,7 @@
     "@boteai/a2ui-comp-preset": "file:../packages/a2ui-comp-preset",
     "@boteai/a2ui-custom-kit": "file:../packages/a2ui-custom-kit",
     "@boteai/a2ui-render": "file:../packages/a2ui-render",
+    "@boteai/openui-render": "file:../packages/openui-render",
     "@monaco-editor/react": "4.6.0",
     "antd": "4.24.14",
     "antd-dayjs-webpack-plugin": "^1.0.6",

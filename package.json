@@ -23,6 +23,7 @@
     "packages/a2ui-render",
     "packages/a2ui-custom-kit",
     "packages/a2ui-comp-preset",
+    "packages/openui-render",
     "app"
   ]
 }

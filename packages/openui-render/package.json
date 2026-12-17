@@ -1,0 +1,46 @@
+{
+  "name": "@boteai/openui-render",
+  "version": "0.0.1",
+  "description": "博特 OpenUI Lang 组件库与 React 17 渲染表面",
+  "main": "./dist/esm/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/esm/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/esm/index.d.ts",
+      "import": "./dist/esm/index.js",
+      "default": "./dist/esm/index.js"
+    }
+  },
+  "sideEffects": [
+    "./dist/esm/index.js",
+    "./dist/esm/*.css"
+  ],
+  "files": [
+    "dist",
+    "system-prompt.md"
+  ],
+  "scripts": {
+    "generate:prompt": "node scripts/generate-prompt.mjs",
+    "build": "node scripts/build.mjs"
+  },
+  "license": "MIT",
+  "peerDependencies": {
+    "react": "^17.0.2",
+    "react-dom": "^17.0.2",
+    "zod": "^3.25.0 || ^4.0.0"
+  },
+  "devDependencies": {
+    "@openuidev/lang-core": "1.0.0",
+    "@openuidev/react-lang": "1.0.0",
+    "@types/react": "17.0.80",
+    "@types/react-dom": "17.0.25",
+    "esbuild": "0.25.5",
+    "katex": "0.16.47",
+    "lucide-react": "0.562.0",
+    "maplibre-gl": "5.6.1",
+    "react": "17.0.2",
+    "react-dom": "17.0.2",
+    "zod": "3.25.76"
+  }
+}
