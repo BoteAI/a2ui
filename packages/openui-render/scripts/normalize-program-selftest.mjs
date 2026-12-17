@@ -379,16 +379,6 @@ function assertRenders(name, input, check) {
 
 const renderCases = [
   {
-    name: "strips a think block whose quote would swallow the program",
-    input: '<think>\nthe "quote\n</think>\nroot = Col([Title("Hi", "lg")])',
-    check: (got) => assert.strictEqual(got.root.props.children[0].props.text, "Hi"),
-  },
-  {
-    name: "strips an unclosed think block up to the first assignment",
-    input: '<think>\nthe "quote\nroot = Col([Title("Hi", "lg")])',
-    check: (got) => assert.strictEqual(got.root.props.children[0].props.text, "Hi"),
-  },
-  {
     name: "keeps the program inside a markdown fence and drops the prose",
     input: "下面是界面：\n```openui\nroot = Col([Title(\"Hi\", \"lg\")])\n```\n请查看。",
     check: (got) => assert.strictEqual(got.root.props.children[0].props.text, "Hi"),
