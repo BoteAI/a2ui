@@ -79,11 +79,10 @@ radios = Col([RadioGroup($listMode, [{value: "标准", label: "标准", descript
 timerBlock = Col([Timer($left, "短倒计时"), Text($left == 0 ? "时间到" : "剩余 " + $left + " 秒", "sm", $left == 0 ? "success" : "muted"), Celebration($left == 0), Button("回到 8 秒", @Set($left, 8), "outline", null, "sm")], 2)
 `;
 
-const media = `root = Col([title, icons, images, imageNote, tableCaption, table, bar, line, area, pie, donut, scatter, money, mapCaption, map, mapLine, videoCaption, video])
-title = Title("图标、图片、表和图", "xl")
+const media = `root = Col([title, icons, iconNote, tableCaption, table, bar, line, area, pie, donut, scatter, money, mapCaption, map, mapLine, videoCaption, video])
+title = Title("图标、表和图", "xl")
 icons = Row([Icon("sun", "sm", "warning"), Icon("map-pin", "md", "danger"), Icon("leaf", "lg", "success"), Icon("sparkles", "xl", "purple")], 3, "center")
-images = Grid([SearchImage("西湖 断桥", 1.5, "lg", "cover"), Image("https://picsum.photos/id/1015/800/500", "山间湖泊", 1.5, "lg", "cover"), Image("https://picsum.photos/id/1015/800/500", "山间湖泊", 1, "md", "contain")], 3, null, 3)
-imageNote = Caption("SearchImage 按查询词检索 Wikimedia 图片；Image 使用显式地址，失败时回退到按 alt 检索。")
+iconNote = Caption("OpenUI 已禁用照片与关键字搜图；用 Icon、Badge、Chart、Svg 表达视觉信息。")
 tableCaption = Caption("单元格可以是 Badge")
 table = Table(["品类", "状态", "金额"], [["户外", Badge("热销", "danger", "flame"), "¥1,280"], ["家居", Badge("平稳", "info"), "¥640"], ["电子", Badge("上升", "success", "trending-up"), "¥2,100"]])
 months = [{month: "3月", sales: 12, cost: 8}, {month: "4月", sales: 18, cost: 9}, {month: "5月", sales: 15, cost: 11}, {month: "6月", sales: 22, cost: 13}]
@@ -192,8 +191,8 @@ export const OPENUI_PREVIEW_SECTIONS: OpenuiPreviewSection[] = [
   {
     id: 'media',
     title: '媒体与数据',
-    summary: '图标、图片、表格、六种图表、货币图、带路线的地图和视频。',
-    components: ['Icon', 'Image', 'SearchImage', 'Table', 'Chart', 'Map', 'MapMarker', 'YouTube'],
+    summary: '图标、表格、六种图表、货币图、带路线的地图和视频。',
+    components: ['Icon', 'Table', 'Chart', 'Map', 'MapMarker', 'YouTube'],
     program: media,
   },
   {
@@ -227,8 +226,8 @@ export const OPENUI_PREVIEW_SECTIONS: OpenuiPreviewSection[] = [
   {
     id: 'prompt-trip',
     title: '提示词例 · 行程',
-    summary: 'system-prompt Example 2：照片轮播、事实徽章、日程行与简表。',
-    components: ['Carousel', 'SearchImage', 'Badge', 'RadioGroup', 'Form'],
+    summary: 'system-prompt Example 2：事实徽章、日程行与简表（无照片）。',
+    components: ['Badge', 'Icon', 'RadioGroup', 'Form'],
     program: exampleTrip,
   },
   {

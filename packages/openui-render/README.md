@@ -82,7 +82,7 @@ LLM（system-prompt.md 约束）
 
 | Lang 名 | 源文件 |
 |---------|--------|
-| SearchImage / Image / Icon | `components/media.tsx` |
+| Icon（SearchImage / Image 为空占位，已禁用搜图） | `components/media.tsx` |
 | Table | `components/table.tsx` |
 | Chart | `components/chart.tsx` |
 | Map / MapMarker | `components/map/map.tsx` |
