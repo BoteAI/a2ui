@@ -320,6 +320,7 @@ const eachCases = [
   },
   {
     name: "inlines a bare Each template and nested helpers that close over the loop variable",
+    // SearchImage 仍为已知组件符号（空占位）；此处用 p.img 测 @Each 内联对自由变量的展开
     input: 'list = Grid(@Each(planData, "p", planCard), 2)\nplanCard = Pressable([Title(p.name, "md"), imgRow, metrics])\nimgRow = SearchImage(p.img, 1.5)\nmetrics = Col([mTotal])\nmTotal = Text(@Format(p.total, "currency"), "md")\nplanData = [{name: "A", img: "x", total: 1}]',
     expect: 'list = Grid(@Each(planData, "p", Pressable([Title(p.name, "md"), SearchImage(p.img, 1.5), Col([Text(@Format(p.total, "currency"), "md")])])), 2)\nplanCard = Pressable([Title(p.name, "md"), imgRow, metrics])\nimgRow = SearchImage(p.img, 1.5)\nmetrics = Col([mTotal])\nmTotal = Text(@Format(p.total, "currency"), "md")\nplanData = [{name: "A", img: "x", total: 1}]',
   },
@@ -378,16 +379,6 @@ function assertRenders(name, input, check) {
 }
 
 const renderCases = [
-  {
-    name: "strips a think block whose quote would swallow the program",
-    input: '<think>\nthe "quote\n</think>\nroot = Col([Title("Hi", "lg")])',
-    check: (got) => assert.strictEqual(got.root.props.children[0].props.text, "Hi"),
-  },
-  {
-    name: "strips an unclosed think block up to the first assignment",
-    input: '<think>\nthe "quote\nroot = Col([Title("Hi", "lg")])',
-    check: (got) => assert.strictEqual(got.root.props.children[0].props.text, "Hi"),
-  },
   {
     name: "keeps the program inside a markdown fence and drops the prose",
     input: "下面是界面：\n```openui\nroot = Col([Title(\"Hi\", \"lg\")])\n```\n请查看。",

@@ -2421,17 +2421,6 @@ export function attachUnreferencedOverlays(program: string): string {
 
 const ASSIGNMENT_LINE = /^\s*\$?[A-Za-z_][A-Za-z0-9_]*\s*=/;
 
-function stripThinkBlocks(program: string): string {
-  const closed = program.replace(/<think(?:ing)?\b[^>]*>[\s\S]*?<\/think(?:ing)?>/gi, "");
-  const open = /<think(?:ing)?\b[^>]*>/i.exec(closed);
-  if (!open) return closed;
-  const rest = closed.slice(open.index + open[0].length);
-  const lines = rest.split("\n");
-  let i = 0;
-  while (i < lines.length && !ASSIGNMENT_LINE.test(lines[i])) i += 1;
-  return closed.slice(0, open.index) + lines.slice(i).join("\n");
-}
-
 /** Line-start fences only. A ``` inside a string (Code(...)) stays. */
 function extractFencedProgram(program: string): string {
   const blocks: string[] = [];
@@ -2529,14 +2518,13 @@ function trimProse(program: string): string {
 
 /**
  * Drop model wrappers the tokenizer would otherwise swallow or mis-parse:
- * `<think>` blocks (an unclosed quote inside one erases the program),
  * markdown fences, and prose before the first assignment / after the last one.
  * A fragment that has no assignment yet is returned unchanged so streaming
  * still parses.
  */
 export function stripProgramWrapper(program: string): string {
   if (!program) return program;
-  return trimProse(extractFencedProgram(stripThinkBlocks(program)));
+  return trimProse(extractFencedProgram(program));
 }
 
 /**

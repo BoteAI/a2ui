@@ -158,8 +158,8 @@ export function OpenuiSurface({
         onAction={handleAction}
         onError={setErrors}
       />
-      {summary ? <div className="bote-openui-error">{summary}</div> : null}
-      {notice ? <div className="bote-openui-error">{notice}</div> : null}
+      {/* {summary ? <div className="bote-openui-error">{summary}</div> : null}
+      {notice ? <div className="bote-openui-error">{notice}</div> : null} */}
     </div>
   );
 }
