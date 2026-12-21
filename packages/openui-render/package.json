@@ -1,6 +1,6 @@
 {
   "name": "@boteai/openui-render",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "description": "博特 OpenUI Lang 组件库与 React 17 渲染表面",
   "main": "./dist/esm/index.js",
   "module": "./dist/esm/index.js",
