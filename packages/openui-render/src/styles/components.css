@@ -1,4 +1,4 @@
-/* Component styles in the Open Intelligent UI design: quiet 20px panels,
+/* Component styles in the Open Intelligent UI design: quiet 16px panels,
    pill controls, a 24px range track, soft status tints. Tokens: theme.css. */
 
 /* 字重走 --iui-weight-* 令牌（对齐宿主 400/500/600），重置 react-ui body
@@ -90,7 +90,7 @@
 .iui-link { color: inherit; text-decoration: underline; text-decoration-color: var(--iui-border-strong); text-underline-offset: 3px; }
 .iui-link:hover { text-decoration-color: currentColor; }
 .iui-link-arrow { display: inline; width: 0.85em; height: 0.85em; margin-left: 2px; vertical-align: -0.05em; }
-.iui-badge { display: inline-flex; align-items: center; align-self: flex-start; gap: 5px; width: fit-content; max-width: 100%; min-height: 26px; padding: 3px 10px; border-radius: 999px; background: var(--iui-badge-neutral-soft); color: var(--iui-ink); font-size: var(--iui-font-xs); line-height: 18px; font-weight: var(--iui-weight-medium); white-space: nowrap; }
+.iui-badge { display: inline-flex; align-items: center; align-self: flex-start; gap: 4px; width: fit-content; max-width: 100%; min-height: 22px; padding: 2px 8px; border-radius: 999px; background: var(--iui-badge-neutral-soft); color: var(--iui-ink); font-size: var(--iui-font-xs); line-height: 18px; font-weight: var(--iui-weight-medium); white-space: nowrap; }
 .iui-badge > svg { flex: none; margin-left: -2px; }
 .iui-row > .iui-badge { align-self: center; flex: none; }
 /* Badges stay calm: info is the neutral grey pill, and the other tones are soft tints with same-hue text. */
@@ -151,10 +151,10 @@
 .iui-md-h3, .iui-md-h4 { font-size: var(--iui-font-md); line-height: 1.4; }
 
 /* Buttons */
-.iui-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; align-self: flex-start; flex: none; min-height: 36px; padding: var(--iui-space-inner) var(--iui-space-group-lg); border: 1px solid transparent; border-radius: 999px; font-size: var(--iui-font-sm); line-height: 1.2; font-weight: var(--iui-weight-medium); white-space: nowrap; cursor: pointer; transition: background .15s, border-color .15s, color .15s; }
+.iui-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; align-self: flex-start; flex: none; min-height: 32px; padding: var(--iui-space-inner) var(--iui-space-group); border: 1px solid transparent; border-radius: 999px; font-size: var(--iui-font-sm); line-height: 1.2; font-weight: var(--iui-weight-medium); white-space: nowrap; cursor: pointer; transition: background .15s, border-color .15s, color .15s; }
 .iui-row > .iui-button { align-self: center; }
-.iui-button-sm { min-height: 32px; padding: var(--iui-space-tight) var(--iui-space-group); font-size: var(--iui-font-xs); }
-.iui-button-lg { min-height: 44px; padding: var(--iui-space-group) var(--iui-space-xl); font-size: var(--iui-font-sm); }
+.iui-button-sm { min-height: 28px; padding: var(--iui-space-tight) var(--iui-space-group); font-size: var(--iui-font-xs); }
+.iui-button-lg { min-height: 36px; padding: var(--iui-space-inner) var(--iui-space-xl); font-size: var(--iui-font-sm); }
 .iui-button-solid { background: var(--iui-ink); color: var(--iui-on-ink); }
 .iui-button-solid:not(:disabled):hover { background: var(--iui-ink-hover); }
 .iui-button-outline { border-color: var(--iui-border); background: var(--iui-canvas); color: var(--iui-ink); }
@@ -170,7 +170,7 @@
 :is(.iui-button-outline, .iui-button-soft, .iui-button-ghost).iui-button-success { color: var(--iui-success); }
 .iui-button:disabled { opacity: .4; cursor: not-allowed; }
 .iui-block { width: 100%; align-self: stretch; }
-.iui-icon-button { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border: 1px solid var(--iui-border); border-radius: 50%; background: var(--iui-canvas); color: var(--iui-ink); cursor: pointer; transition: background .15s; }
+.iui-icon-button { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border: 1px solid var(--iui-border); border-radius: 50%; background: var(--iui-canvas); color: var(--iui-ink); cursor: pointer; transition: background .15s; }
 .iui-icon-button-ghost { border-color: transparent; background: transparent; color: var(--iui-muted); }
 .iui-icon-button-solid { border-color: var(--iui-ink); background: var(--iui-ink); color: var(--iui-on-ink); }
 .iui-icon-button:not(:disabled):hover { background: var(--iui-hover); color: var(--iui-ink); }
@@ -297,7 +297,7 @@
 
 /* Fields */
 .iui-field { display: flex; flex-direction: column; gap: var(--iui-space-inner); min-width: 0; }
-.iui-input { width: 100%; min-width: 0; min-height: 42px; padding: var(--iui-space-inner) var(--iui-space-group); border: 1px solid var(--iui-border-strong); border-radius: var(--iui-radius-md); background: var(--iui-canvas); color: var(--iui-ink); font-size: var(--iui-font-md); line-height: 1.4; font-variant-numeric: tabular-nums; outline: none; transition: border-color .15s, box-shadow .15s; }
+.iui-input { width: 100%; min-width: 0; min-height: 32px; padding: var(--iui-space-inner) var(--iui-space-group); border: 1px solid var(--iui-border-strong); border-radius: var(--iui-radius-md); background: var(--iui-canvas); color: var(--iui-ink); font-size: var(--iui-font-md); line-height: 1.4; font-variant-numeric: tabular-nums; outline: none; transition: border-color .15s, box-shadow .15s; }
 .iui-input::placeholder { color: var(--iui-faint); opacity: 1; }
 .iui-input:focus, .iui-input:focus-visible { border-color: var(--iui-focus); box-shadow: 0 0 0 2px color-mix(in srgb, var(--iui-focus) 18%, transparent); outline: none; }
 .iui-textarea { min-height: 96px; resize: vertical; }
@@ -346,7 +346,7 @@
 /* Short choices are pills; explanatory choices are quiet cards */
 .iui-radio-pills > div { flex-direction: row; flex-wrap: wrap; gap: var(--iui-control-gap); }
 .iui-radio-cards > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: var(--iui-control-gap); }
-.iui-choice { position: relative; display: flex; align-items: center; min-height: 42px; padding: var(--iui-space-inner) var(--iui-space-group-lg); border: 1px solid var(--iui-border); border-radius: 999px; background: transparent; color: var(--iui-ink); font-size: var(--iui-font-sm); line-height: 22px; cursor: pointer; transition: background .15s, border-color .15s; }
+.iui-choice { position: relative; display: flex; align-items: center; min-height: 32px; padding: var(--iui-space-inner) var(--iui-space-group); border: 1px solid var(--iui-border); border-radius: 999px; background: transparent; color: var(--iui-ink); font-size: var(--iui-font-sm); line-height: 22px; cursor: pointer; transition: background .15s, border-color .15s; }
 .iui-choice > input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .iui-choice:hover { background: var(--iui-hover); }
 .iui-radio-pills .iui-choice.is-selected { border-color: var(--iui-ink); background: var(--iui-ink); color: var(--iui-on-ink); }
@@ -369,8 +369,8 @@
 /* A framed table: 14px corners, a surface header row, hover rows. */
 .iui-table-scroll { width: 100%; min-width: 0; overflow-x: auto; border: 1px solid var(--iui-border); border-radius: var(--iui-radius-xl); }
 .iui-table { width: 100%; border-collapse: collapse; font-size: var(--iui-font-sm); line-height: 1.5; }
-.iui-table th, .iui-table td { padding: var(--iui-space-group) var(--iui-space-group-lg); border-bottom: 1px solid var(--iui-border); text-align: left; vertical-align: middle; }
-.iui-table th { padding-block: var(--iui-space-group); background: var(--iui-surface); color: var(--iui-ink); font-size: var(--iui-font-xs); font-weight: var(--iui-weight-medium); white-space: nowrap; }
+.iui-table th, .iui-table td { padding: var(--iui-space-inner) var(--iui-space-group); border-bottom: 1px solid var(--iui-border); text-align: left; vertical-align: middle; }
+.iui-table th { padding-block: var(--iui-space-inner); background: var(--iui-surface); color: var(--iui-ink); font-size: var(--iui-font-xs); font-weight: var(--iui-weight-medium); white-space: nowrap; }
 .iui-table tbody tr { transition: background .15s; }
 .iui-table tbody tr:hover { background: color-mix(in srgb, var(--iui-surface) 70%, transparent); }
 .iui-table .is-numeric { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -391,7 +391,7 @@
 .iui-chart-tooltip i, .iui-chart-legend i, .iui-pie-legend i { flex: none; width: 8px; height: 8px; border-radius: 50%; }
 .iui-chart-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; color: var(--iui-muted); font-size: var(--iui-font-xs); }
 .iui-chart-legend > span { display: inline-flex; align-items: center; gap: 7px; }
-.iui-pie { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; }
+.iui-pie { display: flex; flex-wrap: wrap; align-items: center; gap: var(--iui-space-section); }
 .iui-pie-legend { display: flex; flex-direction: column; gap: 9px; flex: 1 1 160px; min-width: 0; font-size: var(--iui-font-xs); }
 .iui-pie-legend > div { display: flex; align-items: center; gap: var(--iui-space-inner); }
 .iui-pie-legend span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
@@ -465,7 +465,7 @@
 
 @media (max-width: 640px) {
   .iui-card { padding: var(--iui-space-group-lg); }
-  .iui-table th, .iui-table td { padding: var(--iui-space-group) var(--iui-space-group-lg); }
+  .iui-table th, .iui-table td { padding: var(--iui-space-inner) var(--iui-space-group); }
   .iui-card-soft { padding: var(--iui-space-group-lg); }
   .iui-list-wide > li, .iui-timeline.iui-list-wide > li { grid-template-columns: 64px minmax(0, 1fr); column-gap: var(--iui-space-xl); }
   .iui-timeline.iui-list-wide > li:not(:last-child)::after { right: calc(100% - 64px - 10px); }
@@ -483,12 +483,12 @@
 }
 
 /* Spacing comes last so its margins win over the components' own margin resets. */
-/* Spacing system. One scale (4/8/12/16/24px, tokens in theme.css) in three
+/* Spacing system. One scale (4/8/12/16px, tokens in theme.css) in three
    tiers that always nest: inner < group < section.
-   - section (24px): every block of a page-level Col without gap.
-   - group (12px): blocks inside a card, grid cell or nested Col, and a heading
+   - section (12px): every block of a page-level Col without gap.
+   - group (8-12px): blocks inside a card, grid cell or nested Col, and a heading
      to the block it introduces.
-   - inner (8px): a title to its own subtitle, tags or paragraph; tight (4px)
+   - inner (4-8px): a title to its own subtitle, tags or paragraph; tight (4px)
      for an eyebrow caption above a title. */
 .iui-flow > * + * { margin-top: var(--iui-space-section); }
 .iui-flow > .iui-title + * { margin-top: var(--iui-space-group); }

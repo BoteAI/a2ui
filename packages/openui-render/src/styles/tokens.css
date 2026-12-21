@@ -82,12 +82,12 @@
   --iui-space-tight: 4px;
   --iui-space-inner: 8px;
   --iui-space-group: 12px;
-  --iui-space-group-lg: 16px;
-  --iui-space-xl: 20px;
-  --iui-space-section: 24px;
+  --iui-space-group-lg: 12px;
+  --iui-space-xl: 16px;
+  --iui-space-section: 12px;
   --iui-control-gap: 8px;
-  --iui-field-gap: 24px;
-  --iui-action-gap: 40px;
+  --iui-field-gap: 12px;
+  --iui-action-gap: 16px;
   --iui-radius-sm: 6px;
   --iui-radius-md: var(--botchat-dialogue-border-radius, 10px);
   --iui-radius-lg: var(--botchat-dialogue-border-radius, 12px);
