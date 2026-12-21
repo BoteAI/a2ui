@@ -110,11 +110,13 @@ export function onColor(background: unknown): CSSProperties {
 }
 
 /**
- * gap / padding are 4px steps. Models still write the spacing tokens from other
+ * gap / padding are 4px steps, capped at 4 (16px) so generated UI stays
+ * conversation-dense. Models still write the spacing tokens from other
  * systems ("sm", "md", "l"); accept those so the node is kept, and map them
  * onto the same steps the prompt teaches (2 = 8px, 3 = 12px, 4 = 16px).
  */
 const SPACE_TOKENS = ["s", "sm", "m", "md", "l", "lg", "xl"] as const;
+const SPACE_MAX_STEPS = 4;
 const SPACE_STEPS: Record<(typeof SPACE_TOKENS)[number], number> = {
   s: 2,
   sm: 2,
@@ -122,18 +124,22 @@ const SPACE_STEPS: Record<(typeof SPACE_TOKENS)[number], number> = {
   md: 3,
   l: 4,
   lg: 4,
-  xl: 6,
+  xl: 4,
 };
 
 export const spaceSchema = z.union([z.number(), z.enum(SPACE_TOKENS)]).optional();
 
 function spaceSteps(value: unknown): number | undefined {
-  if (typeof value === "number" && Number.isFinite(value)) return Math.max(0, value);
-  if (typeof value === "string" && value in SPACE_STEPS) return SPACE_STEPS[value as (typeof SPACE_TOKENS)[number]];
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return Math.min(SPACE_MAX_STEPS, Math.max(0, value));
+  }
+  if (typeof value === "string" && value in SPACE_STEPS) {
+    return SPACE_STEPS[value as (typeof SPACE_TOKENS)[number]];
+  }
   return undefined;
 }
 
-/** Spacing in 4px steps. */
+/** Spacing in 4px steps, at most 16px. */
 export const space = (value: unknown) => {
   const steps = spaceSteps(value);
   return steps == null ? undefined : `${steps * 4}px`;

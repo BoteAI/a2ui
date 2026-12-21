@@ -45,7 +45,7 @@ export const openuiLibrary = createLibrary({
       name: "Layout",
       components: ["Col", "Row", "Box", "Grid", "Card", "Carousel", "Popover", "Divider", "Spacer"],
       notes: [
-        '- gap and padding count 4px steps. Length is px or a CSS length like "50%". Radius is "sm", "md", "lg", "xl", "full" or px.',
+        '- gap and padding count 4px steps, at most 4 (16px). Length is px or a CSS length like "50%". Radius is "sm", "md", "lg", "xl", "full" or px.',
         '- Color is "ink", "muted", "faint", "canvas", "surface", "info", "success", "warning", "danger", "purple", "pink", "chart1" to "chart6", or a CSS color. As a background, status colors are soft tints; surface is a faint wash, not readable text.',
       ],
     },
