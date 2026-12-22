@@ -13,6 +13,7 @@ export {
   inlineFindStateMembers,
   normalizeOpenuiProgram,
   quoteUnicodeObjectKeys,
+  rewriteDerivedStateBindings,
   rewriteEmptyEqFilter,
   rewriteIndexedTableRows,
 } from "../src/normalizeProgram";
