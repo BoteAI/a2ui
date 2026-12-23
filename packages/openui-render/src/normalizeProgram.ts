@@ -30,6 +30,9 @@ import { alignOptionalArgs } from "./alignCallArgs";
  *   the loop, so titles and amounts render blank. A real `taskCard = Card(...)`
  *   statement is inlined into the template. Nested statements that helper names
  *   (`imgRow`, `metrics`, …) are inlined too when they read the loop variable.
+ *   The same unbound helpers also appear inside a larger template, e.g.
+ *   `@Each(items, "it", Pressable([dateBlock(it), Card(itCard(it))]))`; those
+ *   nested `helper(loopVar)` calls and bare helper names are inlined as well.
  *   A null stub such as `taskCard = @Each([0], "_", null)` (or a missing helper)
  *   is replaced with a card built from the iterated objects' fields — otherwise
  *   every row evaluates to null and kanban / list columns stay empty.
@@ -44,6 +47,10 @@ import { alignOptionalArgs } from "./alignCallArgs";
  *   nested `@Each(@Range(0, N), "ci", ci == 0 ? …)` cell templates into `[…]`.
  * - Header `@Each(@Range(0, N)` with N == tableCols.length misses the trailing
  *   column (checkbox + N headers need Range(0, N+1)).
+ * - Derived `$weekCount = @Count($weekRows)` / `$tableRows = @Each($sorted, …)`
+ *   freeze at first evaluation, so Table stays empty and KPIs stay 0 after
+ *   `$records` changes. `$` bindings that are not form fields or `@Set` targets
+ *   become value statements (`tableRows = @Each(sorted, …)`).
  */
 
 const ASCII_IDENT = /^[A-Za-z_][A-Za-z0-9_]*$/;
@@ -2197,9 +2204,22 @@ function componentHelperBody(name: string, bindings: Map<string, string>): strin
   return helper.trim();
 }
 
+/** End index of `helper(loopVar)` when `start` sits on `(`, otherwise null. */
+function loopHelperCallEnd(expr: string, start: number, loopVar: string): number | null {
+  if (expr[start] !== "(") {
+    return null;
+  }
+  const close = readDelimited(expr, start);
+  if (close == null) {
+    return null;
+  }
+  return expr.slice(start + 1, close - 1).trim() === loopVar ? close : null;
+}
+
 /**
  * Splice helper statements that close over `loopVar` into `expr`.
- * `p.name` stays a member read; `imgRow` becomes that statement's body.
+ * `p.name` stays a member read; `imgRow` / `dateBlock(it)` become that statement's body.
+ * Known components such as `Card(itCard(it))` stay calls; only the inner helper expands.
  */
 function expandLoopBoundRefs(
   expr: string,
@@ -2228,8 +2248,21 @@ function expandLoopBoundRefs(
     const attached = prev === "." || prev === "$" || prev === "@" || IDENT_CONT.test(prev);
     const after = skipWs(expr, i + ident.length);
     const next = expr[after] || "";
-    const body = !attached && ident !== loopVar && next !== "(" && next !== ":"
+    const helperBody = !attached && ident !== loopVar && !KNOWN_COMPONENTS.has(ident)
       ? componentHelperBody(ident, bindings)
+      : null;
+    const callEnd = helperBody && next === "("
+      ? loopHelperCallEnd(expr, after, loopVar)
+      : null;
+    if (helperBody && callEnd != null && !stack.has(ident)) {
+      const nextStack = new Set(stack);
+      nextStack.add(ident);
+      out += expandLoopBoundRefs(helperBody, loopVar, bindings, nextStack, memo);
+      i = callEnd;
+      continue;
+    }
+    const body = helperBody && next !== "(" && next !== ":"
+      ? helperBody
       : null;
     if (
       body
@@ -2251,8 +2284,10 @@ function expandLoopBoundRefs(
 /**
  * `@Each(rows, "t", taskCard(t))` and `@Each(rows, "t", taskCard)` evaluate the
  * helper outside the loop, so `t` is unbound and the row renders blank.
- * Inline a real helper (and nested helpers that read `t`). When the helper is a
- * null stub or missing, synthesize a card from the list's object fields.
+ * Inline a real helper (and nested helpers that read `t`). The same helpers
+ * nested in a larger template, such as `Pressable([dateBlock(it), itCard(it)])`,
+ * are expanded in place. When the whole template is a null stub or missing
+ * helper, synthesize a card from the list's object fields.
  */
 export function inlineUnknownEachItemCalls(program: string): string {
   if (!program || !program.includes("@Each(")) {
@@ -2329,6 +2364,11 @@ export function inlineUnknownEachItemCalls(program: string): string {
         }
         if (text) {
           replacements.push({ start, end, text });
+        }
+      } else if (loopVar) {
+        const expanded = expandLoopBoundRefs(raw, loopVar, bindings, new Set(), memo);
+        if (expanded !== raw) {
+          replacements.push({ start, end, text: expanded });
         }
       }
     }
@@ -2920,6 +2960,122 @@ export function fixTableHeaderRange(program: string): string {
   );
 }
 
+const FORM_STATE_BIND =
+  /\b(?:Input|TextArea|Select|DatePicker|Slider|Checkbox|RadioGroup|SegmentedControl)\(\s*\$([A-Za-z_][A-Za-z0-9_]*)/g;
+const SET_STATE_TARGET = /@(?:Set|Reset)\(\s*\$([A-Za-z_][A-Za-z0-9_]*)/g;
+
+function collectMutableStateNames(program: string): Set<string> {
+  const names = new Set<string>();
+  const scan: ScanState = { inDouble: false, inSingle: false };
+  let i = 0;
+  while (i < program.length) {
+    const jumped = advanceStringOrComment(program, i, scan);
+    if (jumped != null) {
+      i = jumped;
+      continue;
+    }
+    FORM_STATE_BIND.lastIndex = i;
+    SET_STATE_TARGET.lastIndex = i;
+    const formHit = FORM_STATE_BIND.exec(program);
+    const setHit = SET_STATE_TARGET.exec(program);
+    const nextForm = formHit && formHit.index === i ? formHit : null;
+    const nextSet = setHit && setHit.index === i ? setHit : null;
+    if (nextForm) {
+      names.add(nextForm[1]);
+      i += nextForm[0].length;
+      continue;
+    }
+    if (nextSet) {
+      names.add(nextSet[1]);
+      i += nextSet[0].length;
+      continue;
+    }
+    i += 1;
+  }
+  return names;
+}
+
+function isLiteralStateDefault(rhs: string): boolean {
+  const text = rhs.trim();
+  if (!text) {
+    return false;
+  }
+  if (text === "true" || text === "false" || text === "null") {
+    return true;
+  }
+  const first = text[0];
+  if (first === "\"" || first === "'" || first === "[" || first === "{") {
+    return true;
+  }
+  return /^-?\d+(\.\d+)?$/.test(text);
+}
+
+function rewriteStateRefs(program: string, names: Set<string>): string {
+  if (!names.size) {
+    return program;
+  }
+  let out = "";
+  const scan: ScanState = { inDouble: false, inSingle: false };
+  let i = 0;
+  while (i < program.length) {
+    const jumped = advanceStringOrComment(program, i, scan);
+    if (jumped != null) {
+      out += program.slice(i, jumped);
+      i = jumped;
+      continue;
+    }
+    if (program[i] === "$") {
+      const ident = readIdent(program, i + 1);
+      if (ident && names.has(ident) && !IDENT_CONT.test(program[i + 1 + ident.length] || "")) {
+        out += ident;
+        i += 1 + ident.length;
+        continue;
+      }
+    }
+    out += program[i];
+    i += 1;
+  }
+  return out;
+}
+
+/**
+ * `$tableRows = @Each($sorted, …)` is stored as `$state` and frozen after the
+ * first evaluation. Keep `$` only for form fields and `@Set` / `@Reset` targets;
+ * derived bindings become value statements so Table and KPIs follow `$records`.
+ */
+export function rewriteDerivedStateBindings(program: string): string {
+  if (!program || !program.includes("$")) {
+    return program;
+  }
+  const mutable = collectMutableStateNames(program);
+  const derived = new Set<string>();
+  const valueNames = new Set<string>();
+  for (const stmt of splitTopLevelStatements(program)) {
+    if (!stmt.assignName) {
+      continue;
+    }
+    const body = program.slice(stmt.start, stmt.end);
+    const trimmed = body.trimStart();
+    if (trimmed.startsWith("$")) {
+      const eq = body.indexOf("=");
+      const rhs = eq >= 0 ? body.slice(eq + 1) : "";
+      // Literal `$records = [...]` can stay state; computed `$tableRows = @Each`
+      // must become a value statement so later `$records` updates re-render.
+      if (!mutable.has(stmt.assignName) && !isLiteralStateDefault(rhs)) {
+        derived.add(stmt.assignName);
+      }
+    } else {
+      valueNames.add(stmt.assignName);
+    }
+  }
+  for (const name of [...derived]) {
+    if (valueNames.has(name)) {
+      derived.delete(name);
+    }
+  }
+  return rewriteStateRefs(program, derived);
+}
+
 /** Normalize an openui-lang program for the upstream parser. */
 export function normalizeOpenuiProgram(program: string): string {
   const source = stripProgramWrapper(program);
@@ -2927,12 +3083,14 @@ export function normalizeOpenuiProgram(program: string): string {
     closeUnbalancedDelimiters(
       shiftAlignBetween(
         repairAllColRowCalls(
-          inlineFindStateMembers(
-            aliasBareStateRefs(
-              hoistTableRowBindings(
-                coerceObjectTableRows(
-                  quoteUnicodeObjectKeys(
-                    fixTableHeaderRange(rewriteIndexedTableRows(rewriteEmptyEqFilter(source))),
+          rewriteDerivedStateBindings(
+            inlineFindStateMembers(
+              aliasBareStateRefs(
+                hoistTableRowBindings(
+                  coerceObjectTableRows(
+                    quoteUnicodeObjectKeys(
+                      fixTableHeaderRange(rewriteIndexedTableRows(rewriteEmptyEqFilter(source))),
+                    ),
                   ),
                 ),
               ),

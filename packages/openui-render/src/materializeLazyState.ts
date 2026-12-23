@@ -15,6 +15,12 @@ function isLazyStateAst(value: unknown): value is CompAst {
   return isCompAst(value) && (value.fn === true || value.name === "Each");
 }
 
+function isAstNode(value: unknown): value is ASTNode {
+  return !!value
+    && typeof value === "object"
+    && typeof (value as { k?: unknown }).k === "string";
+}
+
 /**
  * `$orders = @Each(...)` stays a Comp AST in stateDeclarations. Reading
  * `$orders` via StateRef returns that AST, so @Filter gets a non-array and
@@ -43,16 +49,31 @@ export function materializeLazyStateDefaults(
       }),
     );
 
+    const resolving = new Set<string>();
+    const resolved = new Map<string, unknown>();
     const context: EvaluationContext = {
       getState: (name: string) => {
-        if (Object.prototype.hasOwnProperty.call(seeded, name)) {
+        if (Object.prototype.hasOwnProperty.call(seeded, name) && seeded[name] != null) {
           return seeded[name];
         }
-        const raw = declarations[name];
-        if (isLazyStateAst(raw)) {
-          return null;
+        if (resolved.has(name)) {
+          return resolved.get(name);
         }
-        return raw;
+        const raw = declarations[name];
+        // `$sorted = $sortDesc ? @Sort(...) : ...` stays a Ternary AST here.
+        // Returning that AST makes `@Each($sorted, ...)` see a non-array and
+        // materialize `$tableRows` as []. Evaluate dependent $state first.
+        if (!isAstNode(raw) || resolving.has(name)) {
+          return isLazyStateAst(raw) ? null : raw;
+        }
+        resolving.add(name);
+        try {
+          const value = evaluate(raw, context);
+          resolved.set(name, value);
+          return value;
+        } finally {
+          resolving.delete(name);
+        }
       },
       resolveRef: () => null,
       functions,

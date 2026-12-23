@@ -30,6 +30,7 @@ const {
   closeUnbalancedDelimiters,
   hoistTableRowBindings,
   inlineFindStateMembers,
+  rewriteDerivedStateBindings,
   normalizeOpenuiProgram,
   inspectProgram,
 } = createRequire(import.meta.url)(outfile);
@@ -238,12 +239,12 @@ const endToEnd = [
   {
     name: "hoists $securityRows before Table that references it",
     input: '$securitySection = Col([Title("关键安全要点", "md"), Table(["特性", "说明"], securityRows)], 3)\n$securityRows = [["为什么需要授权码？", "避免暴露"], ["PKCE", "防拦截"]]\n$tail = Text("done", "sm")',
-    expect: '$securityRows = [["为什么需要授权码？", "避免暴露"], ["PKCE", "防拦截"]]\n$securitySection = Col([Title("关键安全要点", "md"), Table(["特性", "说明"], $securityRows)], 3)\n$tail = Text("done", "sm")',
+    expect: '$securityRows = [["为什么需要授权码？", "避免暴露"], ["PKCE", "防拦截"]]\nsecuritySection = Col([Title("关键安全要点", "md"), Table(["特性", "说明"], $securityRows)], 3)\ntail = Text("done", "sm")',
   },
   {
     name: "inlines $currentStep = @Find into member access and drops binding",
     input: '$step = 1\n$stepData = [{s: 1, title: "Step 1", detail: "d1"}]\n$currentStep = @Find(stepData, "s", $step)\n$stepDetail = Card([Title($currentStep.title, "md"), Text($currentStep.detail, "sm")], "soft", 4, 3)',
-    expect: '$step = 1\n$stepData = [{s: 1, title: "Step 1", detail: "d1"}]\n$stepDetail = Card([Title(@Find($stepData, "s", $step).title, "md"), Text(@Find($stepData, "s", $step).detail, "sm")], "soft", 4, 3)',
+    expect: '$step = 1\n$stepData = [{s: 1, title: "Step 1", detail: "d1"}]\nstepDetail = Card([Title(@Find($stepData, "s", $step).title, "md"), Text(@Find($stepData, "s", $step).detail, "sm")], "soft", 4, 3)',
   },
 ];
 
@@ -338,6 +339,26 @@ const eachCases = [
     name: "inlines nested loop helpers from a called Each template",
     input: 'list = Col(@Each(rows, "t", taskCard(t)))\ntaskCard = Card([Text(t.title, "sm"), extra])\nextra = Text(t.note, "xs")\nrows = [{title: "A", note: "n"}]',
     expect: 'list = Col(@Each(rows, "t", Card([Text(t.title, "sm"), Text(t.note, "xs")])))\ntaskCard = Card([Text(t.title, "sm"), extra])\nextra = Text(t.note, "xs")\nrows = [{title: "A", note: "n"}]',
+  },
+  {
+    name: "inlines nested helper calls inside an Each Pressable template",
+    input: 'timeline = Col(@Each(items, "it", Pressable([dateBlock(it), Card(itCard(it))], 2)), 3)\ndateBlock = Text(it.date, "sm")\nitCard = Title(it.title, "md")\nitems = [{date: "2026-12-18", title: "A"}]',
+    expect: 'timeline = Col(@Each(items, "it", Pressable([Text(it.date, "sm"), Card(Title(it.title, "md"))], null, null, 2)), 3)\ndateBlock = Text(it.date, "sm")\nitCard = Title(it.title, "md")\nitems = [{date: "2026-12-18", title: "A"}]',
+  },
+  {
+    name: "inlines nested bare helpers inside an Each Pressable template",
+    input: 'timeline = Col(@Each(items, "it", Pressable([dateBlock, Card(itCard)], 2)), 3)\ndateBlock = Text(it.date, "sm")\nitCard = Title(it.title, "md")\nitems = [{date: "2026-12-18", title: "A"}]',
+    expect: 'timeline = Col(@Each(items, "it", Pressable([Text(it.date, "sm"), Card(Title(it.title, "md"))], null, null, 2)), 3)\ndateBlock = Text(it.date, "sm")\nitCard = Title(it.title, "md")\nitems = [{date: "2026-12-18", title: "A"}]',
+  },
+  {
+    name: "leaves an already inlined Each Pressable template alone",
+    input: 'timeline = Col(@Each(items, "it", Pressable([Text(it.date, "sm"), Card(Title(it.title, "md"))], 2)), 3)\nitems = [{date: "2026-12-18", title: "A"}]',
+    expect: 'timeline = Col(@Each(items, "it", Pressable([Text(it.date, "sm"), Card(Title(it.title, "md"))], null, null, 2)), 3)\nitems = [{date: "2026-12-18", title: "A"}]',
+  },
+  {
+    name: "leaves nested helpers that do not read the loop variable",
+    input: 'list = Col(@Each(items, "it", Pressable([banner, Text(it.title, "sm")], 2)), 3)\nbanner = Text("same", "sm")\nitems = [{title: "A"}]',
+    expect: 'list = Col(@Each(items, "it", Pressable([banner, Text(it.title, "sm")], null, null, 2)), 3)\nbanner = Text("same", "sm")\nitems = [{title: "A"}]',
   },
 ];
 
@@ -510,6 +531,34 @@ const findStays = normalizeOpenuiProgram(
 );
 assert.ok(findStays.includes("@Find($stepData, \"s\", $step).title"), findStays);
 assert.ok(!/^\$currentStep =/m.test(findStays), findStays);
+
+const derivedFitness = rewriteDerivedStateBindings(
+  [
+    '$records = [{date: "2026-12-22", sport: "跑步"}]',
+    '$sortDesc = true',
+    '$duration = 30',
+    '$sorted = $sortDesc ? @Sort($records, "date", "desc") : @Sort($records, "date", "asc")',
+    '$tableRows = @Each($sorted, "r", [r.date, r.sport])',
+    'form = Form([Input($duration, "时长", "number")])',
+    'sortBtn = Button("排序", @Set($sortDesc, !$sortDesc))',
+    'addBtn = Button("打卡", @Set($records, @Prepend($records, {date: "2026-12-22"})))',
+    'root = Table(["日期", "运动"], $tableRows)',
+  ].join("\n"),
+);
+assert.ok(derivedFitness.includes("$records ="), derivedFitness);
+assert.ok(derivedFitness.includes("$sortDesc ="), derivedFitness);
+assert.ok(derivedFitness.includes("$duration ="), derivedFitness);
+assert.ok(derivedFitness.includes("sorted = $sortDesc ? @Sort($records"), derivedFitness);
+assert.ok(derivedFitness.includes('tableRows = @Each(sorted, "r"'), derivedFitness);
+assert.ok(derivedFitness.includes('Table(["日期", "运动"], tableRows)'), derivedFitness);
+assert.ok(!derivedFitness.includes("$tableRows"), derivedFitness);
+assert.ok(!derivedFitness.includes("$sorted"), derivedFitness);
+
+const derivedNormalized = normalizeOpenuiProgram(
+  'root = Table(["日期"], $tableRows)\n$records = [["跑步"]]\n$tableRows = @Each($records, "r", r)\nButton("打卡", @Set($records, $records))',
+);
+assert.ok(derivedNormalized.includes("tableRows = @Each($records"), derivedNormalized);
+assert.ok(derivedNormalized.includes('Table(["日期"], tableRows)'), derivedNormalized);
 
 console.log(
   `normalize-program selftest: ${unicodeCases.length + strayCases.length + nullGapCases.length + aliasCases.length + closeCases.length + endToEnd.length + hoistCases.length + inlineFindCases.length + eachCases.length + overlayCases.length + renderCases.length} cases ok`,
