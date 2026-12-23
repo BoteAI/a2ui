@@ -340,6 +340,26 @@ const eachCases = [
     input: 'list = Col(@Each(rows, "t", taskCard(t)))\ntaskCard = Card([Text(t.title, "sm"), extra])\nextra = Text(t.note, "xs")\nrows = [{title: "A", note: "n"}]',
     expect: 'list = Col(@Each(rows, "t", Card([Text(t.title, "sm"), Text(t.note, "xs")])))\ntaskCard = Card([Text(t.title, "sm"), extra])\nextra = Text(t.note, "xs")\nrows = [{title: "A", note: "n"}]',
   },
+  {
+    name: "inlines nested helper calls inside an Each Pressable template",
+    input: 'timeline = Col(@Each(items, "it", Pressable([dateBlock(it), Card(itCard(it))], 2)), 3)\ndateBlock = Text(it.date, "sm")\nitCard = Title(it.title, "md")\nitems = [{date: "2026-12-18", title: "A"}]',
+    expect: 'timeline = Col(@Each(items, "it", Pressable([Text(it.date, "sm"), Card(Title(it.title, "md"))], null, null, 2)), 3)\ndateBlock = Text(it.date, "sm")\nitCard = Title(it.title, "md")\nitems = [{date: "2026-12-18", title: "A"}]',
+  },
+  {
+    name: "inlines nested bare helpers inside an Each Pressable template",
+    input: 'timeline = Col(@Each(items, "it", Pressable([dateBlock, Card(itCard)], 2)), 3)\ndateBlock = Text(it.date, "sm")\nitCard = Title(it.title, "md")\nitems = [{date: "2026-12-18", title: "A"}]',
+    expect: 'timeline = Col(@Each(items, "it", Pressable([Text(it.date, "sm"), Card(Title(it.title, "md"))], null, null, 2)), 3)\ndateBlock = Text(it.date, "sm")\nitCard = Title(it.title, "md")\nitems = [{date: "2026-12-18", title: "A"}]',
+  },
+  {
+    name: "leaves an already inlined Each Pressable template alone",
+    input: 'timeline = Col(@Each(items, "it", Pressable([Text(it.date, "sm"), Card(Title(it.title, "md"))], 2)), 3)\nitems = [{date: "2026-12-18", title: "A"}]',
+    expect: 'timeline = Col(@Each(items, "it", Pressable([Text(it.date, "sm"), Card(Title(it.title, "md"))], null, null, 2)), 3)\nitems = [{date: "2026-12-18", title: "A"}]',
+  },
+  {
+    name: "leaves nested helpers that do not read the loop variable",
+    input: 'list = Col(@Each(items, "it", Pressable([banner, Text(it.title, "sm")], 2)), 3)\nbanner = Text("same", "sm")\nitems = [{title: "A"}]',
+    expect: 'list = Col(@Each(items, "it", Pressable([banner, Text(it.title, "sm")], null, null, 2)), 3)\nbanner = Text("same", "sm")\nitems = [{title: "A"}]',
+  },
 ];
 
 for (const c of eachCases) {

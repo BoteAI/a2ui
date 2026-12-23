@@ -30,6 +30,9 @@ import { alignOptionalArgs } from "./alignCallArgs";
  *   the loop, so titles and amounts render blank. A real `taskCard = Card(...)`
  *   statement is inlined into the template. Nested statements that helper names
  *   (`imgRow`, `metrics`, …) are inlined too when they read the loop variable.
+ *   The same unbound helpers also appear inside a larger template, e.g.
+ *   `@Each(items, "it", Pressable([dateBlock(it), Card(itCard(it))]))`; those
+ *   nested `helper(loopVar)` calls and bare helper names are inlined as well.
  *   A null stub such as `taskCard = @Each([0], "_", null)` (or a missing helper)
  *   is replaced with a card built from the iterated objects' fields — otherwise
  *   every row evaluates to null and kanban / list columns stay empty.
@@ -2201,9 +2204,22 @@ function componentHelperBody(name: string, bindings: Map<string, string>): strin
   return helper.trim();
 }
 
+/** End index of `helper(loopVar)` when `start` sits on `(`, otherwise null. */
+function loopHelperCallEnd(expr: string, start: number, loopVar: string): number | null {
+  if (expr[start] !== "(") {
+    return null;
+  }
+  const close = readDelimited(expr, start);
+  if (close == null) {
+    return null;
+  }
+  return expr.slice(start + 1, close - 1).trim() === loopVar ? close : null;
+}
+
 /**
  * Splice helper statements that close over `loopVar` into `expr`.
- * `p.name` stays a member read; `imgRow` becomes that statement's body.
+ * `p.name` stays a member read; `imgRow` / `dateBlock(it)` become that statement's body.
+ * Known components such as `Card(itCard(it))` stay calls; only the inner helper expands.
  */
 function expandLoopBoundRefs(
   expr: string,
@@ -2232,8 +2248,21 @@ function expandLoopBoundRefs(
     const attached = prev === "." || prev === "$" || prev === "@" || IDENT_CONT.test(prev);
     const after = skipWs(expr, i + ident.length);
     const next = expr[after] || "";
-    const body = !attached && ident !== loopVar && next !== "(" && next !== ":"
+    const helperBody = !attached && ident !== loopVar && !KNOWN_COMPONENTS.has(ident)
       ? componentHelperBody(ident, bindings)
+      : null;
+    const callEnd = helperBody && next === "("
+      ? loopHelperCallEnd(expr, after, loopVar)
+      : null;
+    if (helperBody && callEnd != null && !stack.has(ident)) {
+      const nextStack = new Set(stack);
+      nextStack.add(ident);
+      out += expandLoopBoundRefs(helperBody, loopVar, bindings, nextStack, memo);
+      i = callEnd;
+      continue;
+    }
+    const body = helperBody && next !== "(" && next !== ":"
+      ? helperBody
       : null;
     if (
       body
@@ -2255,8 +2284,10 @@ function expandLoopBoundRefs(
 /**
  * `@Each(rows, "t", taskCard(t))` and `@Each(rows, "t", taskCard)` evaluate the
  * helper outside the loop, so `t` is unbound and the row renders blank.
- * Inline a real helper (and nested helpers that read `t`). When the helper is a
- * null stub or missing, synthesize a card from the list's object fields.
+ * Inline a real helper (and nested helpers that read `t`). The same helpers
+ * nested in a larger template, such as `Pressable([dateBlock(it), itCard(it)])`,
+ * are expanded in place. When the whole template is a null stub or missing
+ * helper, synthesize a card from the list's object fields.
  */
 export function inlineUnknownEachItemCalls(program: string): string {
   if (!program || !program.includes("@Each(")) {
@@ -2333,6 +2364,11 @@ export function inlineUnknownEachItemCalls(program: string): string {
         }
         if (text) {
           replacements.push({ start, end, text });
+        }
+      } else if (loopVar) {
+        const expanded = expandLoopBoundRefs(raw, loopVar, bindings, new Set(), memo);
+        if (expanded !== raw) {
+          replacements.push({ start, end, text: expanded });
         }
       }
     }

@@ -1,4 +1,5 @@
 import { defineComponent } from "@openuidev/react-lang";
+import { useLayoutEffect, useRef } from "react";
 import { z } from "zod/v4";
 import { SvgParentContext } from "./svg-context";
 import { children, color, fg, length, size } from "./style";
@@ -49,6 +50,184 @@ const paintAttrs = (p: Paint, filled: boolean) => ({
   strokeLinejoin: "round" as const,
 });
 
+type Rgba = { r: number; g: number; b: number; a: number };
+
+const MIN_TEXT_CONTRAST = 4.5;
+const FILL_SHAPES = "rect, circle, ellipse, polygon, path";
+
+const clampByte = (value: number) => Math.min(255, Math.max(0, value));
+
+const parseAlpha = (value: string | undefined) => {
+  if (value == null || value === "") {
+    return 1;
+  }
+  if (value.endsWith("%")) {
+    return Math.min(1, Math.max(0, Number(value.slice(0, -1)) / 100));
+  }
+  const alpha = Number(value);
+  return Number.isFinite(alpha) ? Math.min(1, Math.max(0, alpha)) : 1;
+};
+
+/** Parse computed CSS colors, including Chrome's `color(srgb …)` form. */
+function parseCssColor(value: string): Rgba | null {
+  const raw = value.trim().toLowerCase();
+  if (!raw || raw === "none" || raw === "transparent") {
+    return { r: 0, g: 0, b: 0, a: 0 };
+  }
+  const hex = /^#([\da-f]{3}|[\da-f]{6})$/i.exec(raw);
+  if (hex) {
+    const h = hex[1].length === 3 ? hex[1].replace(/./g, "$&$&") : hex[1];
+    return { r: parseInt(h.slice(0, 2), 16), g: parseInt(h.slice(2, 4), 16), b: parseInt(h.slice(4, 6), 16), a: 1 };
+  }
+  const rgb = /^rgba?\(\s*([\d.]+)\s*[, ]\s*([\d.]+)\s*[, ]\s*([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)$/i.exec(raw)
+    ?? /^rgba?\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+%?))?\s*\)$/i.exec(raw);
+  if (rgb) {
+    return { r: clampByte(Number(rgb[1])), g: clampByte(Number(rgb[2])), b: clampByte(Number(rgb[3])), a: parseAlpha(rgb[4]) };
+  }
+  const srgb = /^color\(\s*srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+%?))?\s*\)$/i.exec(raw);
+  if (srgb) {
+    return {
+      r: clampByte(Number(srgb[1]) * 255),
+      g: clampByte(Number(srgb[2]) * 255),
+      b: clampByte(Number(srgb[3]) * 255),
+      a: parseAlpha(srgb[4]),
+    };
+  }
+  return null;
+}
+
+function composite(fgColor: Rgba, bgColor: Rgba): Rgba {
+  const a = fgColor.a + bgColor.a * (1 - fgColor.a);
+  if (a <= 0) {
+    return { r: 0, g: 0, b: 0, a: 0 };
+  }
+  return {
+    r: (fgColor.r * fgColor.a + bgColor.r * bgColor.a * (1 - fgColor.a)) / a,
+    g: (fgColor.g * fgColor.a + bgColor.g * bgColor.a * (1 - fgColor.a)) / a,
+    b: (fgColor.b * fgColor.a + bgColor.b * bgColor.a * (1 - fgColor.a)) / a,
+    a,
+  };
+}
+
+function relativeLuminance(colorValue: Rgba): number {
+  const channel = (value: number) => {
+    const v = value / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * channel(colorValue.r) + 0.7152 * channel(colorValue.g) + 0.0722 * channel(colorValue.b);
+}
+
+function contrastRatio(a: Rgba, b: Rgba): number {
+  const lighter = Math.max(relativeLuminance(a), relativeLuminance(b));
+  const darker = Math.min(relativeLuminance(a), relativeLuminance(b));
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+function readTokenColor(svg: SVGSVGElement, token: string, fallback: string): Rgba {
+  const probe = svg.ownerDocument.createElementNS("http://www.w3.org/2000/svg", "rect");
+  probe.setAttribute("fill", `var(${token})`);
+  svg.appendChild(probe);
+  const parsed = parseCssColor(getComputedStyle(probe).fill) ?? parseCssColor(fallback);
+  svg.removeChild(probe);
+  return parsed ?? { r: 0, g: 0, b: 0, a: 1 };
+}
+
+function pointInShape(svg: SVGSVGElement, text: SVGTextElement, shape: SVGGeometryElement, x: number, y: number): boolean {
+  const point = svg.createSVGPoint();
+  point.x = x;
+  point.y = y;
+  const textCtm = text.getCTM();
+  const shapeCtm = shape.getCTM();
+  const local = textCtm && shapeCtm ? point.matrixTransform(textCtm).matrixTransform(shapeCtm.inverse()) : point;
+  try {
+    return shape.isPointInFill(local);
+  } catch {
+    return false;
+  }
+}
+
+const SRC_FILL_ATTR = "data-iui-src-fill";
+const CONTRAST_FILL_ATTR = "data-iui-contrast-fill";
+
+/**
+ * React will not rewrite `fill` when the SvgText prop is unchanged, so a
+ * previous contrast override can stick after the node fill changes. Restore the
+ * model fill first, then re-apply contrast against the current background.
+ */
+function restoreModelFill(text: SVGTextElement): string {
+  const current = text.getAttribute("fill") ?? "";
+  const stored = text.getAttribute(SRC_FILL_ATTR);
+  const lastOverride = text.getAttribute(CONTRAST_FILL_ATTR);
+  if (stored == null) {
+    text.setAttribute(SRC_FILL_ATTR, current);
+    return current;
+  }
+  if (lastOverride && current === lastOverride) {
+    if (current !== stored) {
+      text.setAttribute("fill", stored);
+    }
+    return stored;
+  }
+  if (current !== stored) {
+    text.setAttribute(SRC_FILL_ATTR, current);
+    text.removeAttribute(CONTRAST_FILL_ATTR);
+    return current;
+  }
+  return stored;
+}
+
+/**
+ * SvgText is a sibling of Rect/Circle, so contrast cannot be decided from the
+ * text fill alone. Models often leave "ink" on a solid "info" node; in this
+ * theme both resolve to near-black. Recolor only when the pair is unreadable.
+ */
+function applySvgTextContrast(svg: SVGSVGElement) {
+  const canvas = readTokenColor(svg, "--iui-canvas", "#ffffff");
+  const ink = readTokenColor(svg, "--iui-ink", "#0d0d0d");
+  const shapes = Array.from(svg.querySelectorAll(FILL_SHAPES)) as SVGGeometryElement[];
+  Array.from(svg.querySelectorAll("text")).forEach((node) => {
+    const text = node as SVGTextElement;
+    const modelFill = restoreModelFill(text);
+    const x = Number(text.getAttribute("x"));
+    const y = Number(text.getAttribute("y"));
+    if (!Number.isFinite(x) || !Number.isFinite(y)) {
+      return;
+    }
+    const fontSize = Number(text.getAttribute("font-size")) || 12;
+    // Probe above the baseline so start/middle labels stay inside the node body.
+    const probeY = y - fontSize * 0.35;
+    let background = canvas;
+    for (let i = shapes.length - 1; i >= 0; i -= 1) {
+      const shape = shapes[i];
+      const fill = parseCssColor(getComputedStyle(shape).fill);
+      if (!fill || fill.a <= 0) {
+        continue;
+      }
+      if (!pointInShape(svg, text, shape, x, probeY)) {
+        continue;
+      }
+      const shapeOpacity = Number(getComputedStyle(shape).opacity);
+      const painted = { ...fill, a: fill.a * (Number.isFinite(shapeOpacity) ? shapeOpacity : 1) };
+      background = composite(painted, canvas);
+      break;
+    }
+    const current = parseCssColor(getComputedStyle(text).fill);
+    if (!current) {
+      return;
+    }
+    const paintedText = composite(current, background);
+    if (contrastRatio(paintedText, background) >= MIN_TEXT_CONTRAST) {
+      text.removeAttribute(CONTRAST_FILL_ATTR);
+      return;
+    }
+    const nextFill = contrastRatio(canvas, background) >= contrastRatio(ink, background) ? "var(--iui-canvas)" : "var(--iui-ink)";
+    if (modelFill !== nextFill) {
+      text.setAttribute("fill", nextFill);
+    }
+    text.setAttribute(CONTRAST_FILL_ATTR, nextFill);
+  });
+}
+
 export const Svg = defineComponent({
   name: "Svg",
   props: z.object({
@@ -59,7 +238,8 @@ export const Svg = defineComponent({
   }),
   description:
     "A drawing for steps, parts, mechanisms, diagrams and layouts. Scales to its width; its shapes take expressions, so state can move them. Children must be shape components or G — never Col/Row/Box/Card/Grid.",
-  component: ({ props, renderNode }) => {
+  component: function SvgView({ props, renderNode }) {
+    const svgRef = useRef<SVGSVGElement>(null);
     const viewBox = ok(props.viewBox, /^\s*[-\d.]+(\s*[\s,]\s*[-\d.]+){3}\s*$/) ?? "0 0 100 100";
     // Percentage and omitted widths fill the column, capped at 1.5× the viewBox
     // width, so SvgText sizes stay near UI body type. A fixed length is kept.
@@ -67,9 +247,17 @@ export const Svg = defineComponent({
     const fluid = explicit == null || explicit.endsWith("%");
     const natural = Number(viewBox.trim().split(/[\s,]+/)[2]);
     const maxWidth = fluid && natural > 0 ? `${Math.round(natural * 1.5)}px` : undefined;
+    // Re-run after every paint: $step can swap a node fill from surface to info
+    // without remounting Svg, and React may leave a previous contrast override.
+    useLayoutEffect(() => {
+      if (svgRef.current) {
+        applySvgTextContrast(svgRef.current);
+      }
+    });
     return (
       <SvgParentContext.Provider value={true}>
         <svg
+          ref={svgRef}
           className="iui-svg"
           viewBox={viewBox}
           style={{
