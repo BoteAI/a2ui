@@ -247,6 +247,10 @@
 .iui-pressable-chip.is-selected::after { opacity: 0; }
 .iui-pressable-chip.is-selected > .iui-text,
 .iui-pressable-chip.is-selected .iui-text { color: var(--iui-on-ink) !important; }
+.iui-pressable-chip.is-selected .iui-badge {
+  background: transparent;
+  color: var(--iui-on-ink) !important;
+}
 .iui-pressable-chip > .iui-text {
   margin: 0;
   font-size: var(--iui-font-xs);
